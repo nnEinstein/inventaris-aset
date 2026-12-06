@@ -1,0 +1,231 @@
+SHOW VARIABLES LIKE 'character_set_server';
+
+CREATE DATABASE inventaris_aset;
+USE inventaris_aset;
+
+SHOW DATABASES;
+
+-- 1. Tabel master
+
+-- Akun login aplikasi (berdiri sendiri, tanpa FK)
+CREATE TABLE users (
+  id_user       INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  username      VARCHAR(50)  NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  nama_lengkap  VARCHAR(100) NOT NULL,
+  role          ENUM('admin','petugas') NOT NULL DEFAULT 'petugas',
+  aktif         TINYINT(1)   NOT NULL DEFAULT 1,
+  dibuat_pada   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_user),
+  UNIQUE KEY uq_username (username)
+);
+
+CREATE TABLE kategori_barang (
+  id_kategori   INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nama_kategori VARCHAR(50)  NOT NULL,
+  keterangan    VARCHAR(150) NULL,
+  PRIMARY KEY (id_kategori),
+  UNIQUE KEY uq_nama_kategori (nama_kategori)
+);
+
+CREATE TABLE lokasi (
+  id_lokasi   INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nama_lokasi VARCHAR(80)  NOT NULL,
+  gedung      VARCHAR(50)  NULL,
+  lantai      TINYINT      NULL,
+  PRIMARY KEY (id_lokasi),
+  UNIQUE KEY uq_nama_lokasi (nama_lokasi)
+);
+
+CREATE TABLE pegawai (
+  id_pegawai   INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nip          VARCHAR(20)  NOT NULL,
+  nama_pegawai VARCHAR(100) NOT NULL,
+  divisi       VARCHAR(50)  NOT NULL,
+  no_hp        VARCHAR(15)  NULL,
+  email        VARCHAR(100) NULL,
+  PRIMARY KEY (id_pegawai),
+  UNIQUE KEY uq_nip (nip)
+);
+
+CREATE TABLE barang (
+  id_barang       INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  kode_aset       VARCHAR(20)  NOT NULL,
+  nama_barang     VARCHAR(100) NOT NULL,
+  id_kategori     INT UNSIGNED NOT NULL,
+  id_lokasi       INT UNSIGNED NOT NULL,
+  kondisi         ENUM('baik','rusak ringan','rusak berat') NOT NULL DEFAULT 'baik',
+  status          ENUM('tersedia','dipinjam','perawatan')   NOT NULL DEFAULT 'tersedia',
+  tgl_perolehan   DATE NULL,
+  nilai_perolehan DECIMAL(12,2) NULL,
+  PRIMARY KEY (id_barang),
+  UNIQUE KEY uq_kode_aset (kode_aset),
+  CONSTRAINT chk_nilai CHECK (nilai_perolehan IS NULL OR nilai_perolehan >= 0),
+  CONSTRAINT fk_barang_kategori FOREIGN KEY (id_kategori)
+    REFERENCES kategori_barang (id_kategori) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT fk_barang_lokasi FOREIGN KEY (id_lokasi)
+    REFERENCES lokasi (id_lokasi) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+
+-- 2. Tabel peminjaman
+
+CREATE TABLE peminjaman (
+  id_peminjaman       INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_pegawai          INT UNSIGNED NOT NULL,
+  tgl_pinjam          DATE NOT NULL,
+  tgl_rencana_kembali DATE NOT NULL,
+  keperluan           VARCHAR(200) NULL,
+  status              ENUM('aktif','selesai') NOT NULL DEFAULT 'aktif',
+  PRIMARY KEY (id_peminjaman),
+  CONSTRAINT chk_tgl_pinjam CHECK (tgl_rencana_kembali >= tgl_pinjam),
+  CONSTRAINT fk_pinjam_pegawai FOREIGN KEY (id_pegawai)
+    REFERENCES pegawai (id_pegawai) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE detail_peminjaman (
+  id_detail      INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_peminjaman  INT UNSIGNED NOT NULL,
+  id_barang      INT UNSIGNED NOT NULL,
+  kondisi_pinjam ENUM('baik','rusak ringan','rusak berat') NOT NULL,
+  PRIMARY KEY (id_detail),
+  UNIQUE KEY uq_pinjam_barang (id_peminjaman, id_barang),
+  CONSTRAINT fk_detail_pinjam FOREIGN KEY (id_peminjaman)
+    REFERENCES peminjaman (id_peminjaman) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_detail_barang FOREIGN KEY (id_barang)
+    REFERENCES barang (id_barang) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE pengembalian (
+  id_pengembalian INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_detail       INT UNSIGNED NOT NULL,
+  tgl_kembali     DATE NOT NULL,
+  kondisi_kembali ENUM('baik','rusak ringan','rusak berat') NOT NULL,
+  denda           DECIMAL(10,2) NOT NULL DEFAULT 0,
+  catatan         VARCHAR(200) NULL,
+  PRIMARY KEY (id_pengembalian),
+  UNIQUE KEY uq_detail (id_detail),               -- menjamin relasi 1:1
+  CONSTRAINT chk_denda CHECK (denda >= 0),
+  CONSTRAINT fk_kembali_detail FOREIGN KEY (id_detail)
+    REFERENCES detail_peminjaman (id_detail) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE perawatan_aset (
+  id_perawatan  INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_barang     INT UNSIGNED NOT NULL,
+  tgl_perawatan DATE NOT NULL,
+  jenis         VARCHAR(50) NOT NULL,
+  biaya         DECIMAL(12,2) NOT NULL DEFAULT 0,
+  keterangan    VARCHAR(200) NULL,
+  PRIMARY KEY (id_perawatan),
+  CONSTRAINT chk_biaya CHECK (biaya >= 0),
+  CONSTRAINT fk_rawat_barang FOREIGN KEY (id_barang)
+    REFERENCES barang (id_barang) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+CREATE TABLE log_status_aset (
+  id_log      INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_barang   INT UNSIGNED NOT NULL,
+  status_lama VARCHAR(20) NOT NULL,
+  status_baru VARCHAR(20) NOT NULL,
+  waktu       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_log),
+  CONSTRAINT fk_log_barang FOREIGN KEY (id_barang)
+    REFERENCES barang (id_barang) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+
+-- 3. Data
+
+-- Akun uji: admin / admin123  dan  petugas / petugas123
+-- passwordnya hasil bycript
+INSERT INTO users (username, password_hash, nama_lengkap, role) VALUES
+ ('admin',   '$2y$10$mYVdi9TpKLmofQo9sSfpAekWRctLuV.I1/D1ukzLP1V11GsqIy6km', 'Administrator', 'admin'),
+ ('petugas', '$2y$10$h96eIbQNyj4sivvlM18K3Oe8g.n1/cPEvoaQL.BbNVYa1gbpwdkCu', 'Petugas Aset',  'petugas');
+
+SELECT * FROM users;
+
+INSERT INTO kategori_barang (nama_kategori, keterangan) VALUES
+ ('Elektronik',          'Laptop, kamera, speaker'),
+ ('Furnitur',            'Kursi, meja, lemari'),
+ ('Alat Presentasi',     'Proyektor dan layar'),
+ ('Perlengkapan Kantor', 'Printer, scanner');
+
+SELECT * FROM kategori_barang;
+
+INSERT INTO lokasi (nama_lokasi, gedung, lantai) VALUES
+ ('Ruang Rapat A', 'Gedung Utama',   1),
+ ('Gudang Umum',   'Gedung Belakang', 1),
+ ('Ruang IT',      'Gedung Utama',   2),
+ ('Ruang Admin',   'Gedung Utama',   1);
+
+SELECT * FROM lokasi;
+
+INSERT INTO pegawai (nip, nama_pegawai, divisi, no_hp, email) VALUES
+ ('198801012015011001', 'Budi Santoso', 'Keuangan',  '081200000001', 'budi@contoh.test'),
+ ('199002022016022002', 'Siti Aminah',  'Umum',      '081200000002', 'siti@contoh.test'),
+ ('199203032017033003', 'Rudi Hartono', 'Pemasaran', '081200000003', 'rudi@contoh.test'),
+ ('199504042019044004', 'Dewi Lestari', 'SDM',       '081200000004', 'dewi@contoh.test'),
+ ('199705052020055005', 'Andi Pratama', 'IT',        '081200000005', 'andi@contoh.test');
+
+SELECT * FROM pegawai;
+
+-- Status barang sudah disesuaikan dengan data peminjaman di bawah:
+-- AST-004 sedang dipinjam, AST-002 sedang perawatan, sisanya tersedia.
+INSERT INTO barang (kode_aset, nama_barang, id_kategori, id_lokasi, kondisi, status, tgl_perolehan, nilai_perolehan) VALUES
+ ('AST-001', 'Proyektor Epson EB-X06',  3, 1, 'baik',         'tersedia',  '2024-01-15',  6500000),
+ ('AST-002', 'Laptop Lenovo ThinkPad',  1, 3, 'rusak ringan', 'perawatan', '2023-06-20', 12000000),
+ ('AST-003', 'Laptop ASUS VivoBook',    1, 3, 'baik',         'tersedia',  '2024-03-10',  9000000),
+ ('AST-004', 'Kamera Canon EOS 800D',   1, 2, 'baik',         'dipinjam',  '2023-11-05',  8500000),
+ ('AST-005', 'Layar Proyektor Tripod',  3, 1, 'baik',         'tersedia',  '2024-01-15',   900000),
+ ('AST-006', 'Kursi Lipat (set 10)',    2, 2, 'baik',         'tersedia',  '2022-08-01',  2500000),
+ ('AST-007', 'Printer Canon G3010',     4, 4, 'baik',         'tersedia',  '2023-02-14',  2300000),
+ ('AST-008', 'Speaker Portable JBL',    1, 2, 'baik',         'tersedia',  '2024-07-22',  1800000);
+
+SELECT * FROM pegawai;
+
+INSERT INTO peminjaman (id_pegawai, tgl_pinjam, tgl_rencana_kembali, keperluan, status) VALUES
+ (1, '2026-11-10', '2026-11-12', 'Presentasi klien',        'selesai'),
+ (2, '2026-11-17', '2026-11-20', 'Pelatihan luar kantor',   'selesai'),
+ (3, '2026-11-24', '2026-11-27', 'Dokumentasi acara',       'aktif'),
+ (1, '2026-11-25', '2026-11-28', 'Kerja lapangan',          'selesai');
+
+SELECT * FROM peminjaman;
+
+INSERT INTO detail_peminjaman (id_peminjaman, id_barang, kondisi_pinjam) VALUES
+ (1, 1, 'baik'),   -- id_detail 1: Budi, proyektor
+ (1, 5, 'baik'),   -- id_detail 2: Budi, layar
+ (2, 2, 'baik'),   -- id_detail 3: Siti, laptop Lenovo
+ (3, 4, 'baik'),   -- id_detail 4: Rudi, kamera (belum kembali)
+ (4, 3, 'baik');   -- id_detail 5: Budi, laptop ASUS
+ 
+SELECT * FROM detail_peminjaman;
+
+INSERT INTO pengembalian (id_detail, tgl_kembali, kondisi_kembali, denda, catatan) VALUES
+ (1, '2026-11-15', 'baik',         15000, 'Terlambat 3 hari'),
+ (2, '2026-11-12', 'baik',             0, NULL),
+ (3, '2026-11-20', 'rusak ringan', 50000, 'Keyboard bermasalah'),
+ (5, '2026-11-28', 'baik',             0, NULL);
+
+SELECT * FROM pengembalian;
+
+INSERT INTO perawatan_aset (id_barang, tgl_perawatan, jenis, biaya, keterangan) VALUES
+ (7, '2026-03-12', 'Servis rutin',   150000, 'Ganti tinta dan cek head'),
+ (7, '2026-09-05', 'Perbaikan',      350000, 'Ganti roller kertas'),
+ (1, '2026-06-18', 'Ganti lampu',   1200000, 'Lampu proyektor redup'),
+ (2, '2026-11-21', 'Perbaikan',      250000, 'Ganti keyboard');
+
+SELECT * FROM perawatan_aset;
+
+INSERT INTO log_status_aset (id_barang, status_lama, status_baru, waktu) VALUES
+ (1, 'tersedia', 'dipinjam',  '2026-11-10 09:00:00'),
+ (5, 'tersedia', 'dipinjam',  '2026-11-10 09:00:00'),
+ (5, 'dipinjam', 'tersedia',  '2026-11-12 10:00:00'),
+ (1, 'dipinjam', 'tersedia',  '2026-11-15 10:00:00'),
+ (2, 'tersedia', 'dipinjam',  '2026-11-17 09:00:00'),
+ (2, 'dipinjam', 'perawatan', '2026-11-20 15:00:00'),
+ (4, 'tersedia', 'dipinjam',  '2026-11-24 09:00:00'),
+ (3, 'tersedia', 'dipinjam',  '2026-11-25 09:00:00'),
+ (3, 'dipinjam', 'tersedia',  '2026-11-28 14:00:00');
+
+SELECT * FROM log_status_aset;

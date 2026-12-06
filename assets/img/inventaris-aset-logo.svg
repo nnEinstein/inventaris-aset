@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="cubeStroke" x1="18" y1="105" x2="108" y2="17" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#25C7EA"/>
+      <stop offset="0.42" stop-color="#1675DA"/>
+      <stop offset="1" stop-color="#1749C8"/>
+    </linearGradient>
+    <linearGradient id="topStroke" x1="30" y1="28" x2="101" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2BC8EC"/>
+      <stop offset="1" stop-color="#174BCB"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#cubeStroke)" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- outer isometric cube -->
+    <path d="M64 10.5 111 37.5 64 64.5 17 37.5 64 10.5Z"/>
+    <path d="M17 37.5V89L64 116.5 111 89V37.5"/>
+    <path d="M64 64.5V116.5"/>
+    <!-- folded package detail -->
+    <path d="M64 64.5 45 53.5V76"/>
+    <path d="M83.5 53.5V76L101 66.5V45"/>
+  </g>
+  <!-- two crisp bands on the top face -->
+  <g stroke="url(#topStroke)" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M39 24.8 85.5 51.5"/>
+    <path d="M54.5 16 101 42.7"/>
+  </g>
+  <!-- small cyan highlight on the lower-left edge -->
+  <path d="M17 64.5V89L40 102.5" stroke="#25C7EA" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
