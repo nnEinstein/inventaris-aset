@@ -45,10 +45,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // 1. Header peminjaman
             $stmt = $pdo->prepare(
-                'INSERT INTO peminjaman (id_pegawai, tgl_pinjam, tgl_rencana_kembali, keperluan)
-                 VALUES (?, ?, ?, ?)'
+                'INSERT INTO peminjaman (id_pegawai, id_user, tgl_pinjam, tgl_rencana_kembali, keperluan)
+                VALUES (?, ?, ?, ?, ?)'
             );
-            $stmt->execute([$idPegawai, $tglPinjam, $tglKembali, $keperluan === '' ? null : $keperluan]);
+            $stmt->execute([$idPegawai, $_SESSION['user']['id'], $tglPinjam, $tglKembali, $keperluan === '' ? null : $keperluan]);
             $idPinjam = (int)$pdo->lastInsertId();
 
             // 2. Tiap barang: cek status, catat detail, ubah status

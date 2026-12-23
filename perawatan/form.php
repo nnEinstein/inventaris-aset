@@ -67,10 +67,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $teks = 'Catatan perawatan berhasil diubah.';
             } else {
                 $stmt = $pdo->prepare(
-                    'INSERT INTO perawatan_aset (id_barang, tgl_perawatan, jenis, biaya, keterangan)
-                     VALUES (?, ?, ?, ?, ?)'
+                    'INSERT INTO perawatan_aset (id_barang, id_user, tgl_perawatan, jenis, biaya, keterangan)
+                    VALUES (?, ?, ?, ?, ?, ?)'
                 );
-                $stmt->execute([$idBarang, $tgl, $jenis, $biaya, $ketDb]);
+                $stmt->execute([$idBarang, $_SESSION['user']['id'], $tgl, $jenis, $biaya, $ketDb]);
                 $teks = 'Catatan perawatan berhasil ditambahkan.';
             }
 

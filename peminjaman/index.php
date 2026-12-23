@@ -17,12 +17,16 @@ $sql =
     'SELECT p.id_peminjaman, p.tgl_pinjam, p.tgl_rencana_kembali, p.keperluan,
             pg.nama_pegawai, pg.divisi,
             b.kode_aset, b.nama_barang,
-            r.tgl_kembali, r.kondisi_kembali, r.denda
+            r.tgl_kembali, r.kondisi_kembali, r.denda,
+            u1.nama_lengkap AS dicatat_oleh,
+            u2.nama_lengkap AS diterima_oleh
      FROM peminjaman p
      JOIN pegawai pg          ON pg.id_pegawai   = p.id_pegawai
      JOIN detail_peminjaman d ON d.id_peminjaman = p.id_peminjaman
      JOIN barang b            ON b.id_barang     = d.id_barang
+     JOIN users u1            ON u1.id_user      = p.id_user
      LEFT JOIN pengembalian r ON r.id_detail     = d.id_detail
+     LEFT JOIN users u2       ON u2.id_user      = r.id_user
      WHERE 1 = 1';
 $param = [];
 
@@ -91,7 +95,7 @@ require __DIR__ . '/../includes/header.php';
 </p>
 
 <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-  <table class="w-full min-w-[980px] text-left text-sm">
+  <table class="w-full min-w-[1200px] text-left text-sm">
     <thead class="bg-slate-50 text-xs uppercase text-slate-500">
       <tr>
         <th class="px-4 py-3">No. Pinjam</th>
@@ -103,11 +107,13 @@ require __DIR__ . '/../includes/header.php';
         <th class="px-4 py-3">Kondisi</th>
         <th class="px-4 py-3 text-right">Denda</th>
         <th class="px-4 py-3">Status</th>
+        <th class="px-4 py-3">Dicatat Oleh</th>
+        <th class="px-4 py-3">Diterima Oleh</th>
       </tr>
     </thead>
     <tbody class="divide-y divide-slate-100">
       <?php if (!$data): ?>
-        <tr><td colspan="9" class="px-4 py-8 text-center text-slate-500">Tidak ada data peminjaman.</td></tr>
+        <tr><td colspan="11" class="px-4 py-8 text-center text-slate-500">Tidak ada data peminjaman.</td></tr>
       <?php endif; ?>
 
       <?php foreach ($data as $r):
@@ -143,6 +149,8 @@ require __DIR__ . '/../includes/header.php';
         <td class="px-4 py-3">
           <span class="whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold <?= $warna ?>"><?= e($label) ?></span>
         </td>
+        <td class="px-4 py-3 text-slate-600"><?= e($r['dicatat_oleh']) ?></td>
+        <td class="px-4 py-3 text-slate-600"><?= e($r['diterima_oleh'] ?? '-') ?></td>
       </tr>
       <?php endforeach; ?>
     </tbody>

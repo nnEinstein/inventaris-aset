@@ -21,7 +21,11 @@ try {
     $stmt->execute([$id]);
     $_SESSION['pesan'] = ['tipe' => 'sukses', 'teks' => 'Akun berhasil dihapus.'];
 } catch (PDOException $ex) {
-    $_SESSION['pesan'] = ['tipe' => 'gagal', 'teks' => 'Terjadi kesalahan saat menghapus data.'];
+    // 1451 = akun masih dipakai di tabel lain (FK)
+    $teks = ($ex->errorInfo[1] ?? 0) == 1451
+        ? 'Akun ini punya riwayat transaksi. Nonaktifkan lewat tombol Ubah.'
+        : 'Terjadi kesalahan saat menghapus data.';
+    $_SESSION['pesan'] = ['tipe' => 'gagal', 'teks' => $teks];
 }
 
 header('Location: index.php');

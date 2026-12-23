@@ -95,9 +95,9 @@ if ($id > 0) {
 
                 // 1. Catat pengembalian
                 $pdo->prepare(
-                    'INSERT INTO pengembalian (id_detail, tgl_kembali, kondisi_kembali, denda, catatan)
-                     VALUES (?, ?, ?, ?, ?)'
-                )->execute([$id, $tglKembali, $kondisi, $denda, $catatan === '' ? null : $catatan]);
+                    'INSERT INTO pengembalian (id_detail, id_user, tgl_kembali, kondisi_kembali, denda, catatan)
+                    VALUES (?, ?, ?, ?, ?, ?)'
+                )->execute([$id, $_SESSION['user']['id'], $tglKembali, $kondisi, $denda, $catatan === '' ? null : $catatan]);
 
                 // 2. Perbarui barang: baik -> tersedia, rusak -> perawatan
                 $pdo->prepare('UPDATE barang SET kondisi = ?, status = ? WHERE id_barang = ?')
