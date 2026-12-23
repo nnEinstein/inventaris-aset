@@ -14,7 +14,7 @@ $labelStatus = [
 ];
 
 $data = $pdo->query(
-    'SELECT b.id_barang, b.kode_aset, b.nama_barang, b.kondisi, b.status,
+    'SELECT b.id_barang, b.kode_aset, b.nama_barang, b.gambar, b.kondisi, b.status,
             k.nama_kategori, l.nama_lokasi
      FROM barang b
      JOIN kategori_barang k ON k.id_kategori = b.id_kategori
@@ -43,53 +43,52 @@ require __DIR__ . '/../includes/header.php';
   </div>
 <?php endif; ?>
 
-<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-  <table class="w-full min-w-[860px] text-left text-sm">
-    <thead class="bg-slate-50 text-xs uppercase text-slate-500">
-      <tr>
-        <th class="px-4 py-3">Kode</th>
-        <th class="px-4 py-3">Nama Barang</th>
-        <th class="px-4 py-3">Kategori</th>
-        <th class="px-4 py-3">Lokasi</th>
-        <th class="px-4 py-3">Kondisi</th>
-        <th class="px-4 py-3">Status</th>
-        <th class="px-4 py-3 text-right">Aksi</th>
-      </tr>
-    </thead>
-    <tbody class="divide-y divide-slate-100">
-      <?php if (!$data): ?>
-        <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Belum ada barang.</td></tr>
-      <?php endif; ?>
+<?php if (!$data): ?>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-8 text-center text-slate-500">Belum ada barang.</div>
+<?php endif; ?>
 
-      <?php foreach ($data as $b):
-        [$teksStatus, $warna] = $labelStatus[$b['status']]; ?>
-      <tr>
-        <td class="px-4 py-3 font-medium text-slate-900"><?= e($b['kode_aset']) ?></td>
-        <td class="px-4 py-3"><?= e($b['nama_barang']) ?></td>
-        <td class="px-4 py-3 text-slate-600"><?= e($b['nama_kategori']) ?></td>
-        <td class="px-4 py-3 text-slate-600"><?= e($b['nama_lokasi']) ?></td>
-        <td class="px-4 py-3 text-slate-600"><?= e(ucfirst($b['kondisi'])) ?></td>
-        <td class="px-4 py-3">
-          <span class="rounded-full px-2.5 py-1 text-xs font-semibold <?= $warna ?>"><?= e($teksStatus) ?></span>
-        </td>
-        <td class="px-4 py-3">
-          <div class="flex justify-end gap-2">
-            <a href="form.php?id=<?= (int)$b['id_barang'] ?>"
-               class="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Ubah</a>
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+  <?php foreach ($data as $b):
+    [$teksStatus, $warna] = $labelStatus[$b['status']]; ?>
+  <div class="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
 
-            <?php if ($isAdmin): ?>
-            <form method="post" action="hapus.php" onsubmit="return confirm('Hapus barang ini?')">
-              <input type="hidden" name="id" value="<?= (int)$b['id_barang'] ?>">
-              <button type="submit"
-                      class="rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Hapus</button>
-            </form>
-            <?php endif; ?>
-          </div>
-        </td>
-      </tr>
-      <?php endforeach; ?>
-    </tbody>
-  </table>
+    <?php if ($b['gambar']): ?>
+      <img src="<?= BASE_URL ?>/assets/uploads/barang/<?= e($b['gambar']) ?>"
+           alt="<?= e($b['nama_barang']) ?>" loading="lazy" class="h-44 w-full object-cover">
+    <?php else: ?>
+      <div class="flex h-44 w-full items-center justify-center bg-slate-100 text-slate-400">
+        <i data-lucide="image" class="h-10 w-10"></i>
+      </div>
+    <?php endif; ?>
+
+    <div class="flex flex-1 flex-col p-4">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-medium text-slate-500"><?= e($b['kode_aset']) ?></span>
+        <span class="whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold <?= $warna ?>"><?= e($teksStatus) ?></span>
+      </div>
+
+      <h2 class="mt-2 font-semibold text-slate-900"><?= e($b['nama_barang']) ?></h2>
+
+      <div class="mt-1 space-y-0.5 text-sm text-slate-600">
+        <p><?= e($b['nama_kategori']) ?> &middot; <?= e($b['nama_lokasi']) ?></p>
+        <p>Kondisi: <?= e(ucfirst($b['kondisi'])) ?></p>
+      </div>
+
+      <div class="mt-auto flex justify-end gap-2 pt-4">
+        <a href="form.php?id=<?= (int)$b['id_barang'] ?>"
+           class="rounded-md border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Ubah</a>
+
+        <?php if ($isAdmin): ?>
+        <form method="post" action="hapus.php" onsubmit="return confirm('Hapus barang ini?')">
+          <input type="hidden" name="id" value="<?= (int)$b['id_barang'] ?>">
+          <button type="submit"
+                  class="rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50">Hapus</button>
+        </form>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+  <?php endforeach; ?>
 </div>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

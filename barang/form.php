@@ -12,6 +12,7 @@ $status      = 'tersedia';
 $statusLama  = 'tersedia';
 $tgl         = '';
 $nilai       = '';
+$gambar      = null;
 $error       = '';
 
 $kondisiValid = ['baik', 'rusak ringan', 'rusak berat'];
@@ -39,6 +40,7 @@ if ($id > 0) {
     $status     = $statusLama = $row['status'];
     $tgl        = $row['tgl_perolehan'] ?? '';
     $nilai      = $row['nilai_perolehan'] === null ? '' : (string)$row['nilai_perolehan'];
+    $gambar     = $row['gambar'];
 }
 
 // Form dikirim
@@ -75,25 +77,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($nilai !== '' && (!is_numeric($nilai) || $nilai < 0 || $nilai > 9999999999)) {
         $error = 'Nilai perolehan harus berupa angka 0 atau lebih.';
     } else {
+        $folder     = __DIR__ . '/../assets/uploads/barang/';
+        $gambarBaru = null;
+
         try {
-            $tglDb   = ($tgl === '')   ? null : $tgl;
-            $nilaiDb = ($nilai === '') ? null : $nilai;
+            $tglDb    = ($tgl === '')   ? null : $tgl;
+            $nilaiDb  = ($nilai === '') ? null : $nilai;
+            $gambarDb = $gambar;   // default: tetap gambar lama
+
+            // Proses upload kalau ada file yang dipilih
+            $file = $_FILES['gambar'] ?? null;
+            if ($file && $file['error'] !== UPLOAD_ERR_NO_FILE) {
+                if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > 2 * 1024 * 1024) {
+                    throw new RuntimeException('Gambar gagal diunggah. Ukuran maksimal 2 MB.');
+                }
+                $tipe = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+                $mime = mime_content_type($file['tmp_name']);
+                if (!isset($tipe[$mime])) {
+                    throw new RuntimeException('Gambar harus JPG, PNG, atau WEBP.');
+                }
+                $namaFile = bin2hex(random_bytes(16)) . '.' . $tipe[$mime];
+                if (!move_uploaded_file($file['tmp_name'], $folder . $namaFile)) {
+                    throw new RuntimeException('Gambar tidak bisa disimpan. Cek izin folder.');
+                }
+                $gambarBaru = $gambarDb = $namaFile;
+            }
 
             if ($id > 0) {
                 $stmt = $pdo->prepare(
                     'UPDATE barang
-                     SET kode_aset = ?, nama_barang = ?, id_kategori = ?, id_lokasi = ?,
+                     SET kode_aset = ?, nama_barang = ?, gambar = ?, id_kategori = ?, id_lokasi = ?,
                          kondisi = ?, status = ?, tgl_perolehan = ?, nilai_perolehan = ?
                      WHERE id_barang = ?'
                 );
-                $stmt->execute([$kode, $nama, $idKategori, $idLokasi, $kondisi, $status, $tglDb, $nilaiDb, $id]);
+                $stmt->execute([$kode, $nama, $gambarDb, $idKategori, $idLokasi, $kondisi, $status, $tglDb, $nilaiDb, $id]);
                 $teks = 'Barang berhasil diubah.';
+
+                // Hapus gambar lama kalau sudah diganti
+                if ($gambarBaru && $gambar && is_file($folder . $gambar)) {
+                    unlink($folder . $gambar);
+                }
             } else {
                 $stmt = $pdo->prepare(
-                    'INSERT INTO barang (kode_aset, nama_barang, id_kategori, id_lokasi, kondisi, status, tgl_perolehan, nilai_perolehan)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                    'INSERT INTO barang (kode_aset, nama_barang, gambar, id_kategori, id_lokasi, kondisi, status, tgl_perolehan, nilai_perolehan)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 );
-                $stmt->execute([$kode, $nama, $idKategori, $idLokasi, $kondisi, $status, $tglDb, $nilaiDb]);
+                $stmt->execute([$kode, $nama, $gambarDb, $idKategori, $idLokasi, $kondisi, $status, $tglDb, $nilaiDb]);
                 $teks = 'Barang berhasil ditambahkan.';
             }
 
@@ -101,10 +130,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: index.php');
             exit;
         } catch (PDOException $ex) {
+            // Database gagal: buang file yang terlanjur diunggah
+            if ($gambarBaru) unlink($folder . $gambarBaru);
+
             $kodeError = $ex->errorInfo[1] ?? 0;
             if ($kodeError == 1062)      $error = 'Kode aset sudah dipakai barang lain.';
             elseif ($kodeError == 1452)  $error = 'Kategori atau lokasi tidak valid.';
             else                         $error = 'Terjadi kesalahan saat menyimpan data.';
+        } catch (RuntimeException $ex) {
+            $error = $ex->getMessage();
         }
     }
 }
@@ -125,7 +159,7 @@ require __DIR__ . '/../includes/header.php';
     <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><?= e($error) ?></div>
   <?php endif; ?>
 
-  <form method="post" class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+  <form method="post" enctype="multipart/form-data" class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
 
     <div class="grid gap-4 sm:grid-cols-2">
       <div>
@@ -201,6 +235,15 @@ require __DIR__ . '/../includes/header.php';
         <input id="nilai_perolehan" name="nilai_perolehan" type="number" min="0" step="0.01"
                value="<?= e($nilai) ?>" class="<?= $inp ?>">
       </div>
+    </div>
+
+    <div>
+      <label for="gambar" class="mb-1 block text-sm font-medium text-slate-700">Gambar <span class="font-normal text-slate-400">(opsional, maks. 2 MB)</span></label>
+      <?php if ($gambar): ?>
+        <img src="<?= BASE_URL ?>/assets/uploads/barang/<?= e($gambar) ?>" alt="Gambar barang"
+            class="mb-2 h-32 w-32 rounded-lg object-cover">
+      <?php endif; ?>
+      <input id="gambar" name="gambar" type="file" accept="image/jpeg,image/png,image/webp" class="<?= $inp ?>">
     </div>
 
     <div class="flex justify-end gap-2 pt-2">

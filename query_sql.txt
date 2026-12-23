@@ -221,3 +221,5 @@ INSERT INTO log_status_aset (id_barang, status_lama, status_baru, waktu) VALUES
  (4, 'tersedia', 'dipinjam',  '2026-11-24 09:00:00'),
  (3, 'tersedia', 'dipinjam',  '2026-11-25 09:00:00'),
  (3, 'dipinjam', 'tersedia',  '2026-11-28 14:00:00');
+
+ALTER TABLE barang ADD COLUMN gambar VARCHAR(100) NULL AFTER nama_barang;
