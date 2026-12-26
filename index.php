@@ -68,129 +68,129 @@ $kartu = [
 require __DIR__ . '/includes/header.php';
 ?>
 
-<!-- Sambutan -->
-<div class="flex flex-col items-center py-4 text-center sm:py-8">
+<div class="w-full min-w-0 space-y-5">
 
-  <!-- SLOT LOGO APLIKASI -->
-  <div class="mb-4 flex h-16 w-16 items-center justify-center">
-    <img src="<?= BASE_URL ?>/assets/img/logo.png" alt="Logo" class="max-h-16 max-w-16"
-         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden')">
-    <i data-lucide="package" class="hidden h-14 w-14 stroke-[1.25] text-blue-600"></i>
-  </div>
-
-  <h1 class="text-2xl font-light text-slate-800 sm:text-3xl">
-    Selamat Datang,
-    <span class="font-bold text-slate-900"><?= e($user['nama']) ?>!</span>
-  </h1>
-  <p class="mt-2 max-w-md text-sm text-slate-500 sm:text-base">
-    Kelola inventaris aset kantor dengan mudah dan efisien.
-  </p>
-
-  <div class="mt-5 flex flex-wrap justify-center gap-3">
-    <a href="<?= BASE_URL ?>/peminjaman/pinjam.php"
-       class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
-      <i data-lucide="calendar-plus" class="h-4 w-4"></i> Pinjam Barang
-    </a>
-    <a href="<?= BASE_URL ?>/peminjaman/kembali.php"
-       class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-      <i data-lucide="undo-2" class="h-4 w-4"></i> Kembalikan Barang
-    </a>
-  </div>
-</div>
-
-<?php if ($jumlahTerlambat > 0): ?>
-  <a href="<?= BASE_URL ?>/peminjaman/kembali.php"
-     class="mb-5 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 hover:bg-red-100">
-    <i data-lucide="circle-alert" class="h-5 w-5 shrink-0"></i>
-    <span><strong><?= $jumlahTerlambat ?> barang</strong> sudah melewati jatuh tempo dan belum dikembalikan.</span>
-  </a>
-<?php endif; ?>
-
-<!-- Kartu angka -->
-<div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-  <?php foreach ($kartu as [$label, $angka, $ikon, $warna]): ?>
-    <div class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5">
-      <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg <?= $warna ?>">
-        <i data-lucide="<?= e($ikon) ?>" class="h-6 w-6"></i>
-      </span>
-      <div>
-        <p class="text-sm text-slate-500"><?= e($label) ?></p>
-        <p class="text-2xl font-bold text-slate-900"><?= (int)$angka ?></p>
+  <!-- Sambutan -->
+  <section class="rounded-2xl bg-blue-600 p-5 text-white sm:p-8">
+    <div class="flex items-center gap-4">
+      <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white p-2">
+        <img src="<?= BASE_URL ?>/assets/img/logo.png" alt="Logo" class="max-h-full max-w-full"
+             onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden')">
+        <i data-lucide="package" class="hidden h-8 w-8 text-blue-600"></i>
+      </div>
+      <div class="min-w-0">
+        <h1 class="break-words text-xl font-bold sm:text-3xl">Selamat datang, <?= e($user['nama']) ?></h1>
+        <p class="mt-1 text-sm text-blue-100 sm:text-base">Kelola inventaris aset kantor dengan mudah dan efisien.</p>
       </div>
     </div>
-  <?php endforeach; ?>
-</div>
 
-<div class="grid gap-6 lg:grid-cols-2">
-
-  <!-- Peminjaman aktif -->
-  <section class="rounded-xl border border-slate-200 bg-white">
-    <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-      <h2 class="font-semibold text-slate-900">Sedang Dipinjam</h2>
-      <a href="<?= BASE_URL ?>/peminjaman/kembali.php" class="text-sm font-medium text-blue-600 hover:text-blue-700">Lihat semua</a>
+    <div class="mt-5 grid grid-cols-1 gap-3 sm:flex">
+      <a href="<?= BASE_URL ?>/peminjaman/pinjam.php"
+         class="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+        <i data-lucide="calendar-plus" class="h-4 w-4"></i> Pinjam Barang
+      </a>
+      <a href="<?= BASE_URL ?>/peminjaman/kembali.php"
+         class="inline-flex items-center justify-center gap-2 rounded-lg border border-blue-300 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+        <i data-lucide="undo-2" class="h-4 w-4"></i> Kembalikan Barang
+      </a>
     </div>
-    <div class="overflow-x-auto">
-      <table class="w-full min-w-[420px] text-left text-sm">
-        <thead class="text-xs uppercase text-slate-500">
-          <tr>
-            <th class="px-5 py-3">Barang</th>
-            <th class="px-5 py-3">Peminjam</th>
-            <th class="px-5 py-3">Jatuh Tempo</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-          <?php if (!$peminjamanAktif): ?>
-            <tr><td colspan="3" class="px-5 py-6 text-center text-slate-500">Tidak ada barang yang sedang dipinjam.</td></tr>
-          <?php endif; ?>
+  </section>
+
+  <?php if ($jumlahTerlambat > 0): ?>
+    <a href="<?= BASE_URL ?>/peminjaman/kembali.php"
+       class="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 hover:bg-red-100">
+      <i data-lucide="circle-alert" class="h-5 w-5 shrink-0"></i>
+      <span class="min-w-0 flex-1"><strong><?= $jumlahTerlambat ?> barang</strong> sudah melewati jatuh tempo dan belum dikembalikan.</span>
+      <i data-lucide="chevron-right" class="h-5 w-5 shrink-0"></i>
+    </a>
+  <?php endif; ?>
+
+  <!-- Kartu angka: 2 kolom di HP, 4 di layar lebar -->
+  <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <?php foreach ($kartu as [$label, $angka, $ikon, $warna]): ?>
+      <div class="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-3xl font-bold text-slate-900"><?= (int)$angka ?></p>
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg <?= $warna ?>">
+            <i data-lucide="<?= e($ikon) ?>" class="h-5 w-5"></i>
+          </span>
+        </div>
+        <p class="mt-2 text-sm text-slate-500"><?= e($label) ?></p>
+      </div>
+    <?php endforeach; ?>
+  </div>
+
+  <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+
+    <!-- Peminjaman aktif -->
+    <section class="min-w-0 rounded-xl border border-slate-200 bg-white">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
+        <h2 class="font-semibold text-slate-900">Sedang Dipinjam</h2>
+        <a href="<?= BASE_URL ?>/peminjaman/kembali.php" class="shrink-0 text-sm font-medium text-blue-600 hover:text-blue-700">Lihat semua</a>
+      </div>
+
+      <?php if (!$peminjamanAktif): ?>
+        <p class="px-5 py-8 text-center text-sm text-slate-500">Tidak ada barang yang sedang dipinjam.</p>
+      <?php else: ?>
+        <ul class="divide-y divide-slate-100">
           <?php foreach ($peminjamanAktif as $a):
             $telat = $a['tgl_rencana_kembali'] < $hari; ?>
-          <tr>
-            <td class="px-5 py-3">
-              <p class="font-medium text-slate-900"><?= e($a['nama_barang']) ?></p>
-              <p class="text-xs text-slate-500"><?= e($a['kode_aset']) ?></p>
-            </td>
-            <td class="px-5 py-3"><?= e($a['nama_pegawai']) ?></td>
-            <td class="whitespace-nowrap px-5 py-3 <?= $telat ? 'font-semibold text-red-600' : 'text-slate-600' ?>">
-              <?= e(date('d-m-Y', strtotime($a['tgl_rencana_kembali']))) ?>
-              <?php if ($telat): ?><span class="block text-xs font-normal">Terlambat</span><?php endif; ?>
-            </td>
-          </tr>
-          <?php endforeach; ?>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- Aktivitas terbaru -->
-  <section class="rounded-xl border border-slate-200 bg-white">
-    <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-      <h2 class="font-semibold text-slate-900">Perubahan Status Terbaru</h2>
-      <a href="<?= BASE_URL ?>/laporan/status.php" class="text-sm font-medium text-blue-600 hover:text-blue-700">Lihat semua</a>
-    </div>
-    <?php if (!$aktivitas): ?>
-      <p class="px-5 py-6 text-center text-sm text-slate-500">Belum ada riwayat perubahan status.</p>
-    <?php else: ?>
-      <ul class="divide-y divide-slate-100">
-        <?php foreach ($aktivitas as $k): ?>
-        <li class="px-5 py-3">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="text-sm font-medium text-slate-900"><?= e($k['nama_barang']) ?></p>
-              <p class="text-xs text-slate-500"><?= e($k['kode_aset']) ?></p>
+          <li class="flex items-start justify-between gap-3 px-4 py-3 sm:px-5">
+            <div class="min-w-0">
+              <p class="break-words text-sm font-medium text-slate-900"><?= e($a['nama_barang']) ?></p>
+              <p class="break-all text-xs text-slate-500"><?= e($a['kode_aset']) ?></p>
+              <p class="mt-1 flex items-center gap-1.5 text-xs text-slate-600">
+                <i data-lucide="user" class="h-3.5 w-3.5 shrink-0"></i>
+                <span class="min-w-0 break-words"><?= e($a['nama_pegawai']) ?></span>
+              </p>
             </div>
-            <p class="whitespace-nowrap text-xs text-slate-500"><?= e(date('d-m-Y H:i', strtotime($k['waktu']))) ?></p>
-          </div>
-          <div class="mt-2 flex flex-wrap items-center gap-2">
-            <?= $badge($k['status_lama']) ?>
-            <i data-lucide="arrow-right" class="h-4 w-4 text-slate-400"></i>
-            <?= $badge($k['status_baru']) ?>
-          </div>
-        </li>
-        <?php endforeach; ?>
-      </ul>
-    <?php endif; ?>
-  </section>
+            <div class="shrink-0 text-right">
+              <p class="text-xs text-slate-500">Jatuh tempo</p>
+              <p class="text-sm font-semibold <?= $telat ? 'text-red-600' : 'text-slate-700' ?>">
+                <?= e(date('d-m-Y', strtotime($a['tgl_rencana_kembali']))) ?>
+              </p>
+              <?php if ($telat): ?>
+                <span class="mt-1 inline-block rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">Terlambat</span>
+              <?php endif; ?>
+            </div>
+          </li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
+    </section>
 
+    <!-- Aktivitas terbaru -->
+    <section class="min-w-0 rounded-xl border border-slate-200 bg-white">
+      <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
+        <h2 class="min-w-0 font-semibold text-slate-900">Perubahan Status Terbaru</h2>
+        <a href="<?= BASE_URL ?>/laporan/status.php" class="shrink-0 text-sm font-medium text-blue-600 hover:text-blue-700">Lihat semua</a>
+      </div>
+
+      <?php if (!$aktivitas): ?>
+        <p class="px-5 py-8 text-center text-sm text-slate-500">Belum ada riwayat perubahan status.</p>
+      <?php else: ?>
+        <ul class="divide-y divide-slate-100">
+          <?php foreach ($aktivitas as $k): ?>
+          <li class="px-4 py-3 sm:px-5">
+            <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+              <div class="min-w-0">
+                <p class="break-words text-sm font-medium text-slate-900"><?= e($k['nama_barang']) ?></p>
+                <p class="break-all text-xs text-slate-500"><?= e($k['kode_aset']) ?></p>
+              </div>
+              <p class="text-xs text-slate-500"><?= e(date('d-m-Y H:i', strtotime($k['waktu']))) ?></p>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+              <?= $badge($k['status_lama']) ?>
+              <i data-lucide="arrow-right" class="h-4 w-4 text-slate-400"></i>
+              <?= $badge($k['status_baru']) ?>
+            </div>
+          </li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
+    </section>
+
+  </div>
 </div>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>
